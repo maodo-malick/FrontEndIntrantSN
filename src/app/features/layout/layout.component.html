@@ -1,0 +1,66 @@
+<!-- core/layout/layout.component.html -->
+<div class="flex h-screen bg-slate-50">
+  <!-- Sidebar -->
+  <aside class="w-64 bg-slate-900 flex flex-col">
+    <div class="px-6 py-5 border-b border-slate-800">
+      <h1 class="text-white font-bold text-lg">Intrant<span class="text-indigo-600">SN</span></h1>
+      <p class="text-slate-400 text-xs">Agriculture Management</p>
+    </div>
+
+    <nav class="flex-1 px-3 py-4 space-y-1">
+
+      <a routerLink="/dashboard"
+      routerLinkActive="bg-indigo-600 text-white"
+      class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 text-sm"
+      >
+      Dashboard
+      </a>
+
+     <a routerLink="/distributions"
+      routerLinkActive="bg-indigo-600 text-white"
+      class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 text-sm"
+      >
+      Distributions
+      </a>
+
+     <a routerLink="/enrollment"
+      routerLinkActive="bg-indigo-600 text-white"
+      class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 text-sm"
+      >
+      Enrollment
+      </a>
+
+      <a routerLink="/agriculteurs"
+      routerLinkActive="bg-indigo-600 text-white"
+      class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 text-sm"
+      >
+      Agriculteurs
+      </a>
+
+      @if (currentUser?.role === 'GESTIONNAIRE') {
+        <a routerLink="/stocks" routerLinkActive="bg-indigo-600 text-white" class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 text-sm">
+          Stocks
+        </a>
+      }
+    </nav>
+  </aside>
+
+  <!-- Contenu principal -->
+  <div class="flex-1 flex flex-col overflow-hidden">
+    <!-- Topbar -->
+    <header class="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-8">
+      <h2 class="font-semibold text-slate-900">IntrantSN</h2>
+      <div class="flex items-center gap-4">
+        <button (click)="logout()" class="text-sm text-slate-400 hover:text-red-600">Déconnexion</button>
+        <button class="text-slate-400 hover:text-slate-600">🔔</button>
+        <button class="text-slate-400 hover:text-slate-600">⚙️</button>
+        <div class="h-8 w-8 rounded-full bg-slate-300"></div>
+      </div>
+    </header>
+
+    <!-- Zone où s'affichent les pages -->
+    <main class="flex-1 p-8 overflow-y-auto">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</div>

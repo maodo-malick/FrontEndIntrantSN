@@ -1,0 +1,65 @@
+<!-- features/dashboard/dashboard.component.html -->
+<div>
+  @if (erreur()) {
+    <p class="text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{{ erreur() }}</p>
+  }
+
+  @if (data(); as d) {
+    <h1 class="text-xl font-bold text-slate-900 mb-6">Dashboard</h1>
+
+    <div class="grid grid-cols-3 gap-6 mb-6">
+      <!-- Agriculteurs -->
+      <div class="bg-white border border-slate-200 rounded-xl shadow-sm p-5">
+        <p class="text-xs text-slate-400 mb-1">Agriculteurs affiliés</p>
+        <p class="text-3xl font-bold text-slate-900">{{ d.nombreAgriculteurs }}</p>
+      </div>
+
+      <!-- Distribution par catégorie -->
+      <div class="col-span-2 bg-white border border-slate-200 rounded-xl shadow-sm p-5">
+        <p class="text-xs text-slate-400 mb-3">Distribution par catégorie</p>
+        <div class="flex gap-4 flex-wrap">
+          @for (cat of categories(); track cat) {
+            <div class="bg-indigo-50 rounded-lg px-4 py-2">
+              <p class="text-xs text-indigo-600">{{ cat }}</p>
+              <p class="text-lg font-semibold text-slate-900">{{ d.distributionParCategorie[cat] }}</p>
+            </div>
+          } @empty {
+            <p class="text-sm text-slate-400">Aucune distribution enregistrée.</p>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 gap-6">
+      <!-- Activités récentes -->
+      <div class="bg-white border border-slate-200 rounded-xl shadow-sm p-5">
+        <h3 class="font-semibold text-slate-900 mb-4">Activités récentes</h3>
+        <div class="space-y-3">
+          @for (a of d.activitesRecentes; track a.date) {
+            <div class="text-sm border-b border-slate-100 pb-2">
+              <p class="text-slate-700">{{ a.description }}</p>
+              <p class="text-xs text-slate-400">{{ a.date | date: 'dd MMM, HH:mm' }}</p>
+            </div>
+          } @empty {
+            <p class="text-sm text-slate-400">Aucune activité récente.</p>
+          }
+        </div>
+      </div>
+
+      <!-- Ruptures de stock -->
+      <div class="bg-white border border-slate-200 rounded-xl shadow-sm p-5">
+        <h3 class="font-semibold text-slate-900 mb-4">Intrants en rupture</h3>
+        <div class="space-y-3">
+          @for (r of d.ruptures; track r.typeIntrantLibelle) {
+            <div class="flex justify-between items-center text-sm border-b border-slate-100 pb-2">
+              <span class="text-slate-700">{{ r.typeIntrantLibelle }}</span>
+              <span class="text-red-600 font-medium">{{ r.quantiteDisponible }} / {{ r.seuilAlerte }}</span>
+            </div>
+          } @empty {
+            <p class="text-sm text-green-600">Aucune rupture — stock optimal.</p>
+          }
+        </div>
+      </div>
+    </div>
+  }
+</div>

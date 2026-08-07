@@ -1,0 +1,214 @@
+<div class="max-w-3xl mx-auto">
+  <!-- Stepper -->
+  <div class="flex items-center gap-4 mb-8">
+    @for (etape of [1, 2, 3]; track etape) {
+      <div class="flex items-center gap-2">
+        <div
+          class="h-8 w-8 rounded-full flex items-center justify-center text-sm font-medium"
+          [class]="etapeActuelle() >= etape ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-400 border border-slate-300'"
+        >
+          {{ etape }}
+        </div>
+        <span class="text-sm" [class]="etapeActuelle() >= etape ? 'text-slate-900 font-medium' : 'text-slate-400'">
+          {{ etape === 1 ? 'Initiation' : etape === 2 ? 'Validation' : 'Confirmation' }}
+        </span>
+      </div>
+      @if (etape < 3) {
+        <div class="flex-1 h-px bg-slate-200"></div>
+      }
+    }
+  </div>
+
+  <!-- ÉTAPE 1 -->
+  @if (etapeActuelle() === 1) {
+    <div class="bg-white border border-slate-200 rounded-xl shadow-sm p-6">
+      <div class="mb-6">
+        <label class="block text-sm font-medium text-slate-700 mb-1">Numéro National (CNI)</label>
+        <div class="flex gap-3">
+          <input
+            [(ngModel)]="cniSaisi"
+            (keydown.enter)="rechercherParCni()"
+            type="text"
+            placeholder="Ex: 1199000000001"
+            class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600"
+          />
+          <button
+            type="button"
+            (click)="rechercherParCni()"
+            class="bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg px-4 py-2 text-sm font-medium"
+          >
+            Rechercher
+          </button>
+        </div>
+      </div>
+
+      @if (erreur()) {
+        <p class="text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2 mb-4">
+          {{ erreur() }}
+        </p>
+      }
+
+      @if (agriculteurSelectionne(); as agri ) {
+        <div class="bg-indigo-50 border border-indigo-100 rounded-lg p-4 mb-5">
+          <p class="font-medium text-slate-900">
+            {{ agri.nom }} {{ agri.prenom }}
+          </p>
+          <p class="text-xs text-slate-500">
+            {{ agri.commune }} · {{ agri.culturePrincipale }}
+          </p>
+        </div>
+
+        @if (quotasActifs().length === 0) {
+          <p class="text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mb-4">
+            Aucun quota actif pour cet agriculteur.
+          </p>
+        } @else {
+          <div class="mb-5">
+            <label class="block text-sm font-medium text-slate-700 mb-1">Type d'intrant</label>
+            <select
+              (change)="selectionnerQuota(quotasActifs()[$any($event.target).selectedIndex - 1])"
+              class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600"
+            >
+              <option value="">Sélectionner...</option>
+              @for (q of quotasActifs(); track q.typeIntrantId) {
+                <option [value]="q.typeIntrantId">{{ q.typeIntrantLibelle }}</option>
+              }
+            </select>
+          </div>
+
+          @if (quotaSelectionne(); as quota) {
+            <div class="border border-slate-200 rounded-lg p-4 mb-6 text-sm space-y-2">
+              <div class="flex justify-between">
+                <span class="text-slate-500">Quantité allouée</span>
+                <span class="font-medium text-slate-900">{{ quota.quantiteAllouee }} {{ quota.uniteMesure }}</span>
+              </div>
+              <div class="flex justify-between pt-2 border-t border-slate-100">
+                <span class="text-slate-500">Montant à payer</span>
+                <span class="font-semibold text-indigo-600">{{ quota.montant | number }} FCFA</span>
+              </div>
+            </div>
+          }
+
+          <div class="flex justify-end">
+            <button
+              type="button"
+              (click)="initierDistribution()"
+              [disabled]="!quotaSelectionne()"
+              class="bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white rounded-lg px-4 py-2 text-sm font-medium"
+            >
+              Envoyer le code de confirmation
+            </button>
+          </div>
+        }
+      }
+    </div>
+  }
+
+  <!-- ÉTAPE 2 -->
+  @if (etapeActuelle() === 2) {
+    <div class="bg-white border border-slate-200 rounded-xl shadow-sm p-6">
+      <div class="flex gap-3 bg-indigo-50 border border-indigo-100 rounded-lg p-4 mb-6">
+        <span class="text-indigo-600 mt-0.5">ℹ️</span>
+        <div>
+          <p class="font-medium text-slate-900">Code de validation envoyé</p>
+          <p class="text-sm text-slate-600 mt-1">
+            Un code de sécurité à 6 chiffres a été envoyé par SMS au bénéficiaire
+            au numéro {{ telephoneMasque() }}. Veuillez le saisir ci-dessous pour confirmer la distribution.
+          </p>
+        </div>
+      </div>
+
+      <h3 class="text-center font-semibold text-slate-900 mb-4">Saisissez le code OTP</h3>
+
+      <div class="flex justify-center gap-3 mb-3">
+        @for (i of [0, 1, 2, 3, 4, 5]; track i) {
+          <input
+            type="text"
+            inputmode="numeric"
+            maxlength="1"
+            [value]="digits()[i]"
+            (input)="onDigitInput($event, i)"
+            (keydown.backspace)="onBackspace($event, i)"
+            class="w-12 h-14 text-center text-xl font-bold border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600"
+          />
+        }
+      </div>
+
+      <p class="text-center text-sm text-slate-500 mb-6">
+        ⏱ Le code expire dans :
+        <span class="font-medium" [class.text-red-600]="tempsRestant() < 60">{{ tempsFormate() }}</span>
+      </p>
+
+      @if (erreur()) {
+        <p class="text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2 mb-4 text-center">
+          {{ erreur ()}}
+        </p>
+      }
+
+      <button
+        type="button"
+        (click)="confirmerDistribution()"
+        [disabled]="codeSaisi.length !== 6"
+        class="w-full bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white rounded-lg py-2.5 text-sm font-medium mb-4"
+      >
+        ✓ Confirmer la distribution
+      </button>
+
+      <p class="text-center text-sm text-slate-500 mb-6">
+        Vous n'avez pas reçu le code ?
+        <button type="button" (click)="renvoyerCode()" class="text-indigo-600 hover:underline font-medium">
+          Renvoyer un nouveau code
+        </button>
+      </p>
+
+      <div class="grid grid-cols-2 gap-4 pt-4 border-t border-slate-200">
+        <div class="border border-slate-200 rounded-lg p-3">
+          <p class="text-xs text-slate-400">Bénéficiaire</p>
+          <p class="text-sm font-medium text-slate-900">
+            {{ agriculteurSelectionne()?.nom }} {{ agriculteurSelectionne()?.prenom }}
+          </p>
+        </div>
+        <div class="border border-slate-200 rounded-lg p-3">
+          <p class="text-xs text-slate-400">Intrant</p>
+          <p class="text-sm font-medium text-slate-900">
+            {{ quotaSelectionne()?.typeIntrantLibelle }} x {{ quotaSelectionne()?.quantiteAllouee }} {{ quotaSelectionne()?.uniteMesure }}
+          </p>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ÉTAPE 3 -->
+  @if (etapeActuelle() === 3 && distributionConfirmee()) {
+    <div class="bg-white border border-slate-200 rounded-xl shadow-sm p-6 text-center">
+      <div class="h-12 w-12 rounded-full bg-green-100 text-green-600 flex items-center justify-center mx-auto mb-4">✓</div>
+      <h2 class="font-semibold text-slate-900 text-lg">Distribution confirmée</h2>
+      <p class="text-sm text-slate-500 mt-1 mb-6">Bon n° {{ distributionConfirmee().numeroBon }}</p>
+
+      <div class="border border-slate-200 rounded-lg p-4 text-left text-sm space-y-2">
+        <div class="flex justify-between">
+          <span class="text-slate-500">Agriculteur</span>
+          <span class="font-medium text-slate-900">{{ agriculteurSelectionne()?.nom }} {{ agriculteurSelectionne()?.prenom }}</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-500">Quantité distribuée</span>
+          <span class="font-medium text-slate-900">{{ quotaSelectionne()?.quantiteAllouee }} {{ quotaSelectionne()?.uniteMesure }}</span>
+        </div>
+        @if (distributionConfirmee().montantAttendu) {
+          <div class="flex justify-between">
+            <span class="text-slate-500">Montant attendu</span>
+            <span class="font-medium text-slate-900">{{ distributionConfirmee().montantAttendu }} FCFA</span>
+          </div>
+        }
+      </div>
+
+      <button
+        type="button"
+        (click)="reinitialiser()"
+        class="mt-6 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg px-4 py-2 text-sm font-medium"
+      >
+        Nouvelle distribution
+      </button>
+    </div>
+  }
+</div>

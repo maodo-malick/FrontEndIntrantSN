@@ -1,0 +1,62 @@
+
+<div class="max-w-4xl">
+  <h1 class="text-xl font-bold text-slate-900 mb-6">Transferts de Stock</h1>
+
+  @if (erreur()) {
+    <p class="text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2 mb-4">{{ erreur() }}</p>
+  }
+
+  <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+    <table class="w-full text-sm">
+      <thead class="bg-slate-50 border-b border-slate-200">
+      <tr>
+        <th class="text-left px-6 py-3 font-medium text-slate-500">Source → Destination</th>
+        <th class="text-left px-6 py-3 font-medium text-slate-500">Intrant</th>
+        <th class="text-left px-6 py-3 font-medium text-slate-500">Quantité</th>
+        <th class="text-left px-6 py-3 font-medium text-slate-500">Statut</th>
+        <th class="text-left px-6 py-3 font-medium text-slate-500">Date</th>
+        <th class="text-left px-6 py-3 font-medium text-slate-500">Action</th>
+      </tr>
+      </thead>
+      <tbody>
+        @for (t of transferts(); track t.id) {
+          <tr class="border-b border-slate-100">
+            <td class="px-6 py-4 text-slate-700">{{ t.hangarSourceNom }} → {{ t.hangarDestinationNom }}</td>
+            <td class="px-6 py-4 text-slate-600">{{ t.typeIntrantLibelle }}</td>
+            <td class="px-6 py-4 text-slate-600">{{ t.quantiteTransferee }}</td>
+            <td class="px-6 py-4">
+              <span
+                class="rounded-full px-2 py-0.5 text-xs font-medium"
+                [class.bg-amber-100]="t.statut === 'EN_ATTENTE'"
+                [class.text-amber-700]="t.statut === 'EN_ATTENTE'"
+                [class.bg-blue-100]="t.statut === 'CONFIRME'"
+                [class.text-blue-700]="t.statut === 'CONFIRME'"
+                [class.bg-green-100]="t.statut === 'VALIDE'"
+                [class.text-green-700]="t.statut === 'VALIDE'"
+                [class.bg-red-100]="t.statut === 'REJETE'"
+                [class.text-red-700]="t.statut === 'REJETE'"
+              >
+                {{ t.statut }}
+              </span>
+            </td>
+            <td class="px-6 py-4 text-slate-500">{{ t.dateTransfert | date: 'dd MMM, HH:mm' }}</td>
+            <td class="px-6 py-4">
+              @if (t.statut === 'EN_ATTENTE') {
+                <div class="flex gap-2">
+                  <button (click)="valider(t.id)" class="text-green-600 hover:underline text-xs font-medium">Valider</button>
+                  <button (click)="refuser(t.id)" class="text-red-600 hover:underline text-xs font-medium">Refuser</button>
+                </div>
+              } @else if (t.statut === 'VALIDE') {
+                <button (click)="confirmer(t.id)" class="text-indigo-600 hover:underline text-xs font-medium">Confirmer réception</button>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6" class="px-6 py-8 text-center text-slate-400">Aucun transfert.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

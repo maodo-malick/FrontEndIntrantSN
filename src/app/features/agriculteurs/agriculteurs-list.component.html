@@ -1,0 +1,102 @@
+<!-- features/agriculteurs/agriculteurs-list.component.html -->
+<div>
+  @if (toastMessage()) {
+    <div class="fixed top-6 right-6 z-50 bg-green-50 border border-green-200 text-green-700 rounded-lg px-4 py-3 shadow-lg flex items-center gap-2 animate-fade-in">
+      <span>✓</span>
+      <span class="text-sm font-medium">{{ toastMessage() }}</span>
+    </div>
+  }
+  <div class="flex items-center justify-between mb-6">
+    <h1 class="text-xl font-bold text-slate-900">Liste des Agriculteurs</h1>
+    <a
+    routerLink="/enrollment"
+    class="bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg px-4 py-2 text-sm font-medium"
+    >
+    + Nouveau
+    </a>
+  </div>
+
+  <div class="flex items-center justify-between mb-6">
+    <div class="bg-indigo-50 border border-indigo-100 rounded-lg px-4 py-2">
+      <p class="text-xs text-indigo-600 font-medium">TOTAL ENREGISTRÉS</p>
+      <p class="text-2xl font-bold text-slate-900">{{ totalElements() }}<span class="text-sm font-normal text-slate-500"> agriculteurs</span></p>
+    </div>
+
+    <div class="relative w-96">
+      <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">🔍</span>
+      <input
+        [(ngModel)]="recherche"
+        type="text"
+        placeholder="Rechercher par nom, téléphone ou culture..."
+        class="w-full border border-slate-300 rounded-lg pl-10 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600"
+      />
+    </div>
+  </div>
+
+  <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+    <table class="w-full text-sm">
+      <thead class="bg-slate-50 border-b border-slate-200">
+      <tr>
+        <th class="text-left px-6 py-3 font-medium text-slate-500">Nom &amp; Prénom</th>
+        <th class="text-left px-6 py-3 font-medium text-slate-500">Téléphone</th>
+        <th class="text-left px-6 py-3 font-medium text-slate-500">Commune</th>
+        <th class="text-left px-6 py-3 font-medium text-slate-500">Culture</th>
+        <th class="text-left px-6 py-3 font-medium text-slate-500">Surface</th>
+        <th class="text-left px-6 py-3 font-medium text-slate-500">Date Enr.</th>
+      </tr>
+      </thead>
+      <tbody>
+        @for (a of agriculteursFiltres; track a.id) {
+          <tr (click)="voirDetail(a.id)" class="border-b border-slate-100 hover:bg-slate-50 cursor-pointer">
+            <td class="px-6 py-4">
+              <div class="flex items-center gap-3">
+                <div class="h-8 w-8 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center text-xs font-medium">
+                  {{ a.nom.charAt(0) }}{{ a.prenom.charAt(0) }}
+                </div>
+                <span class="font-medium text-slate-900">{{ a.nom }} {{ a.prenom }}</span>
+              </div>
+            </td>
+            <td class="px-6 py-4 text-slate-600">{{ a.telephone }}</td>
+            <td class="px-6 py-4 text-slate-600">{{ a.commune }}</td>
+            <td class="px-6 py-4">
+              <span class="bg-amber-100 text-amber-700 rounded-full px-2 py-0.5 text-xs font-medium">
+                {{ a.culturePrincipale }}
+              </span>
+            </td>
+            <td class="px-6 py-4 text-slate-600">{{ a.surfaceExploite }} Ha</td>
+            <td class="px-6 py-4 text-slate-600">{{ a.dateEnrolement | date: 'dd MMM yyyy' }}</td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6" class="px-6 py-8 text-center text-slate-400">Aucun agriculteur trouvé.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <div class="flex items-center justify-between px-6 py-4 border-t border-slate-200 text-sm">
+      <span class="text-slate-500">
+        Affichage de  {{ pageActuelle() * 10 + 1 }}-{{ finPage() }}
+        sur {{ totalElements() }} agriculteurs
+      </span>
+      <div class="flex gap-2">
+        <button
+          type="button"
+          (click)="pagePrecedente()"
+          [disabled]="pageActuelle() === 0"
+          class="border border-slate-300 rounded-lg px-3 py-1.5 text-slate-600 disabled:opacity-40"
+        >
+          ‹
+        </button>
+        <button
+          type="button"
+          (click)="pageSuivante()"
+          [disabled]="pageActuelle() >= totalPages() - 1"
+          class="border border-slate-300 rounded-lg px-3 py-1.5 text-slate-600 disabled:opacity-40"
+        >
+          ›
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

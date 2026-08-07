@@ -1,0 +1,197 @@
+<div class="w-full bg-slate-50/50 min-h-screen p-4 sm:p-6 text-slate-800">
+
+  @if (erreur()) {
+    <div class="mb-6 p-4 bg-rose-50 border border-rose-200 text-rose-700 text-sm rounded-xl flex items-center gap-2">
+      <svg class="w-5 h-5 text-rose-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      <span>{{ erreur() }}</span>
+    </div>
+  }
+
+  @if (data(); as d) {
+    <!-- En-tête Hangar & Actions -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+      <div>
+        <div class="flex items-center gap-3">
+          <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Stock — {{ d.nomHangar }}</h1>
+          <span class="px-2.5 py-0.5 text-xs font-semibold text-emerald-700 bg-emerald-50 rounded-full border border-emerald-200">
+            ACTIF
+          </span>
+        </div>
+        <p class="text-xs text-slate-500 mt-1 flex items-center gap-1">
+          <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          Gestionnaire de Stock IntrantSN — Capacité Globale : {{ d.capaciteStockage }} Tonne(s)
+        </p>
+
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button
+          (click)="exportRapport()"
+          class="px-4 py-2 bg-white border border-slate-200 text-slate-700 hover:text-indigo-600 hover:border-indigo-200 hover:bg-indigo-50/50 rounded-xl text-xs font-semibold transition-all shadow-sm flex items-center gap-2">
+          <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+          </svg>
+          Export PDF
+        </button>
+        <a routerLink="/transferts" class="border border-slate-300 rounded-lg px-4 py-2 text-sm flex items-center gap-2">
+          ⇄ Transfert
+        </a>
+        <button routerLink="/receptions" class="px-4 py-2 bg-indigo-600 text-white rounded-xl text-xs font-semibold hover:bg-indigo-700 transition shadow-sm flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+          Reception Intrant
+        </button>
+
+      </div>
+    </div>
+
+    <!-- Layout Grille Principal -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- Colonne Gauche & Centrale (8 Colonnes) -->
+      <div class="lg:col-span-8 flex flex-col gap-6">
+
+        <!-- Cartes Jauges Circulaires pour les Intrants -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          @for (s of d.stocks; track $index) {
+            @let pct = getItemPercentage(s);
+            @let estCritique = s.quantiteDisponible < s.seuilAlerte;
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col items-center text-center relative">
+
+              <!-- Jauge Circulaire SVG -->
+              <div class="relative w-28 h-28 flex items-center justify-center my-1">
+                <svg class="w-full h-full transform -rotate-90" viewBox="0 0 90 90">
+                  <circle cx="45" cy="45" r="36" stroke="#f1f5f9" stroke-width="8" fill="transparent" />
+                  <circle cx="45" cy="45" r="36"
+                          [attr.stroke]="estCritique ? '#f43f5e' : '#4f46e5'"
+                          stroke-width="8"
+                          stroke-linecap="round"
+                          fill="transparent"
+                          stroke-dasharray="226.19"
+                          [attr.stroke-dashoffset]="getDashOffset(pct)"
+                          class="transition-all duration-700 ease-out" />
+                </svg>
+                <div class="absolute flex flex-col items-center">
+                  <span class="text-xl font-bold text-slate-900 leading-none">{{ s.quantiteDisponible }}</span>
+                  <span class="text-[10px] text-slate-400 font-medium mt-0.5">unités</span>
+                </div>
+              </div>
+
+              <!-- Libellé -->
+              <h3 class="font-bold text-slate-800 text-sm mt-2">{{ s.typeIntrantLibelle }}</h3>
+              <p class="text-[11px] text-slate-400 mt-0.5">Seuil : {{ s.seuilAlerte }} un.</p>
+
+              <!-- Statut / Badge -->
+              <div class="mt-3">
+                @if (estCritique) {
+                  <span class="px-2.5 py-1 text-[10px] font-bold text-rose-700 bg-rose-50 border border-rose-100 rounded-md tracking-wider uppercase">
+                    Stock Bas
+                  </span>
+                } @else {
+                  <span class="px-2.5 py-1 text-[10px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-100 rounded-md tracking-wider uppercase">
+                    Optimal
+                  </span>
+                }
+              </div>
+            </div>
+          } @empty {
+            <div class="col-span-3 bg-white p-6 rounded-2xl border border-slate-200 text-center text-sm text-slate-400">
+              Aucun intrant enregistré dans ce hangar.
+            </div>
+          }
+        </div>
+
+        <!-- Tableau : Historique des Activités -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <h2 class="text-base font-bold text-slate-900">Historique des Activités</h2>
+            <div class="relative">
+              <input type="text" placeholder="Rechercher..." class="pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 w-full sm:w-56" />
+              <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead>
+              <tr class="border-b border-slate-100 text-slate-400 font-semibold uppercase tracking-wider">
+                <th class="pb-3 px-2">Date & Heure</th>
+                <th class="pb-3 px-2">Description</th>
+                <th class="pb-3 px-2 text-right">Statut</th>
+              </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-50">
+                @for (act of d.activitesRecentes; track act.date) {
+                  <tr class="hover:bg-slate-50/60 transition">
+                    <td class="py-3 px-2 text-slate-500 font-medium whitespace-nowrap">
+                      {{ act.date | date: 'dd MMM, HH:mm' }}
+                    </td>
+                    <td class="py-3 px-2 text-slate-800 font-medium">
+                      {{ act.description }}
+                    </td>
+                    <td class="py-3 px-2 text-right whitespace-nowrap">
+                      <span class="inline-flex items-center gap-1 text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded font-semibold text-[11px]">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                        Terminé
+                      </span>
+                    </td>
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td colspan="3" class="py-4 text-center text-slate-400">Aucune activité récente.</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Panneau Latéral Droit (4 Colonnes) -->
+      <div class="lg:col-span-4 flex flex-col gap-6">
+
+        <!-- Fiche Responsable du Hangar -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 text-center">
+          <div class="w-16 h-16 bg-indigo-50 text-indigo-600 font-bold rounded-full flex items-center justify-center mx-auto text-lg mb-3 border-2 border-indigo-100">
+            GS
+          </div>
+          <h3 class="font-bold text-slate-900 text-base">Gestionnaire Hangar</h3>
+          <p class="text-xs text-slate-400 font-medium mb-4">{{ d.nomHangar }}</p>
+
+          <div class="space-y-2 text-left text-xs border-t border-slate-100 pt-3 text-slate-600">
+            <div class="flex items-center justify-between">
+              <span>Plateforme</span>
+              <span class="font-semibold text-slate-900">IntrantSN</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span>Capacité Totale</span>
+              <span class="font-semibold text-slate-900">{{ d.capaciteStockage }} Tonne(s)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Alerte Opérationnelle (Carte Sombre) -->
+        <div class="bg-slate-900 text-white rounded-2xl p-5 shadow-lg relative overflow-hidden">
+          <div class="flex items-center gap-2 mb-3 text-indigo-400">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+            <h4 class="font-bold text-sm text-white">Alertes Opérationnelles</h4>
+          </div>
+
+          <div class="space-y-3 text-xs">
+            @for (s of d.stocks; track $index) {
+              @if (s.quantiteDisponible < s.seuilAlerte) {
+                <div class="border-l-2 border-rose-500 pl-3 py-0.5">
+                  <p class="font-bold text-rose-400">Stock Bas — {{ s.typeIntrantLibelle }}</p>
+                  <p class="text-slate-400 text-[11px] mt-0.5">Quantité actuelle ({{ s.quantiteDisponible }}) sous le seuil d'alerte ({{ s.seuilAlerte }}).</p>
+                </div>
+              }
+            }
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  }
+</div>
