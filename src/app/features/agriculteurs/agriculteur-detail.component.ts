@@ -40,7 +40,7 @@ export class AgriculteurDetailComponent implements OnInit {
 
   charger(id: string | null): void {
     if (!id) return;
-    this.http.get<Agriculteur>(`http://localhost:8080/api/agriculteurs/${id}`).subscribe({
+    this.http.get<Agriculteur>(`https://intrantsn-backend.onrender.com/api/agriculteurs/${id}`).subscribe({
       next: (a) => {
         this.agriculteur.set(a);
         this.formulaire = { ...a };
@@ -71,7 +71,7 @@ export class AgriculteurDetailComponent implements OnInit {
     if (!id) return;
 
     this.http
-      .put<Agriculteur>(`http://localhost:8080/api/agriculteurs/${id}`, this.formulaire)
+      .put<Agriculteur>(`https://intrantsn-backend.onrender.com/api/agriculteurs/${id}`, this.formulaire)
       .subscribe({
         next: (a) => {
           this.agriculteur.set(a);

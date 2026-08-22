@@ -27,3 +27,7 @@ export enum StatutEnum {
   INACTIF = 'INACTIF',
   SUSPENDU = 'SUSPENDU',
 }
+export enum CampagneStatutEnum {
+  CLOTUREE = 'CLOTUREE',
+  ACTIVE = 'ACTIVE'
+}

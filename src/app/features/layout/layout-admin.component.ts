@@ -6,7 +6,7 @@ import { AuthService } from'../../core/auth/auth.service';
 @Component({
   selector: 'app-layout-admin',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet],
   templateUrl: './layout-admin.component.html',
 })
 export class LayoutAdminComponent {

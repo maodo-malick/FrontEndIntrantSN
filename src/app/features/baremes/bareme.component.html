@@ -1,0 +1,149 @@
+
+<div class="space-y-6">
+  <div class="flex justify-between items-center">
+    <h1 class="text-2xl font-bold text-slate-900">Barèmes de Quotas</h1>
+    <button (click)="ouvrirModal()" class="bg-[#00d023] hover:bg-emerald-600 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-md">
+      + Nouveau Barème
+    </button>
+  </div>
+
+  @if (erreur()) {
+    <p class="text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{{ erreur() }}</p>
+  }
+
+  <div class="bg-white border border-slate-200/80 rounded-2xl overflow-hidden">
+    <table class="w-full text-sm">
+      <thead class="bg-slate-50 border-b border-slate-200">
+      <tr>
+        <th class="text-left px-6 py-3 font-medium text-slate-500">Culture</th>
+        <th class="text-left px-6 py-3 font-medium text-slate-500">Type d'intrant</th>
+        <th class="text-left px-6 py-3 font-medium text-slate-500">Campagne</th>
+        <th class="text-left px-6 py-3 font-medium text-slate-500">Qté/ha</th>
+        <th class="text-left px-6 py-3 font-medium text-slate-500">Prix unitaire</th>
+        <th class="text-left px-6 py-3 font-medium text-slate-500">Action</th>
+      </tr>
+      </thead>
+      <tbody>
+        @for (b of baremes(); track b.id) {
+          <tr class="border-b border-slate-100">
+            <td class="px-6 py-4 font-medium text-slate-900">{{ b.culturePrincipale }}</td>
+            <td class="px-6 py-4 text-slate-600">{{ b.typeIntrantLibelle }}</td>
+            <td class="px-6 py-4 text-slate-600">{{ b.campagneLibelle }}</td>
+            <td class="px-6 py-4 text-slate-600">{{ b.quantiteParHectare }}</td>
+            <td class="px-6 py-4 text-slate-600">{{ b.prixUnitaire }} FCFA</td>
+            <td class="px-6 py-4">
+              <div class="flex gap-3">
+                <button (click)="ouvrirEdition(b)" class="text-[#00d023] hover:underline text-xs font-medium">Modifier</button>
+                <button (click)="supprimer(b.id)" class="text-rose-600 hover:underline text-xs font-medium">Supprimer</button>
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="5" class="px-6 py-8 text-center text-slate-400">Aucun barème enregistré.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+
+@if (modalOuvert()) {
+  <div class="fixed inset-0 bg-black/40 flex items-center justify-center z-50" (click)="fermerModal()">
+    <div class="bg-white rounded-2xl w-96 overflow-hidden" (click)="$event.stopPropagation()">
+      <div class="bg-[#00d023] px-6 py-4">
+        <h3 class="font-bold text-white">Nouveau Barème</h3>
+      </div>
+
+      <div class="p-6">
+        <input [(ngModel)]="nouveau.culturePrincipale" placeholder="Culture (ex: Arachide)" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm mb-3" />
+
+        <select [(ngModel)]="nouveau.typeIntrantId" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm mb-3">
+          <option [ngValue]="null">Type d'intrant...</option>
+          @for (t of typesIntrants(); track t.id) {
+            <option [ngValue]="t.id">{{ t.libelle }}</option>
+          }
+        </select>
+
+        <select [(ngModel)]="nouveau.campagneId" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm mb-3">
+          <option [ngValue]="null">Campagne...</option>
+          @for (c of campagnes(); track c.id) {
+            <option [ngValue]="c.id">{{ c.libelle }}</option>
+          }
+        </select>
+
+        <div class="grid grid-cols-2 gap-3 mb-6">
+          <input [(ngModel)]="nouveau.quantiteParHectare" type="number" placeholder="Qté/ha" class="border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          <input [(ngModel)]="nouveau.prixUnitaire" type="number" placeholder="Prix unitaire" class="border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+        </div>
+
+        <div class="flex justify-end gap-3">
+          <button (click)="fermerModal()" class="border border-slate-300 rounded-lg px-4 py-2 text-sm">Annuler</button>
+          <button (click)="creer()" class="bg-[#00d023] text-white rounded-lg px-4 py-2 text-sm font-medium">Créer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+@if (modalEditionOuvert() && enEdition) {
+  <div class="fixed inset-0 bg-black/40 flex items-center justify-center z-50 backdrop-blur-sm" (click)="fermerEdition()">
+    <div class="bg-white rounded-2xl w-96 overflow-hidden shadow-xl" (click)="$event.stopPropagation()">
+
+      <!-- En-tête -->
+      <div class="bg-[#00d023] px-6 py-4">
+        <h3 class="font-bold text-white">Modifier le Barème</h3>
+      </div>
+
+      <div class="p-6">
+        <div class="mb-4">
+          <label for="culture" class="block text-xs font-semibold text-slate-600 mb-1.5 uppercase tracking-wide">
+            Culture principale
+          </label>
+          <input
+            id="culture"
+            [(ngModel)]="enEdition.culturePrincipale"
+            placeholder="Ex: Arachide"
+            class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm outline-none focus:border-[#00d023] focus:ring-1 focus:ring-[#00d023] transition-all"
+          />
+        </div>
+        <div class="grid grid-cols-2 gap-4 mb-6">
+          <div>
+            <label for="qte" class="block text-xs font-semibold text-slate-600 mb-1.5 uppercase tracking-wide">
+              Quantité / ha
+            </label>
+            <input
+              id="qte"
+              [(ngModel)]="enEdition.quantiteParHectare"
+              type="number"
+              placeholder="0"
+              class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm outline-none focus:border-[#00d023] focus:ring-1 focus:ring-[#00d023] transition-all"
+            />
+          </div>
+          <div>
+            <label for="prix" class="block text-xs font-semibold text-slate-600 mb-1.5 uppercase tracking-wide">
+              Prix unitaire
+            </label>
+            <input
+              id="prix"
+              [(ngModel)]="enEdition.prixUnitaire"
+              type="number"
+              placeholder="0"
+              class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm outline-none focus:border-[#00d023] focus:ring-1 focus:ring-[#00d023] transition-all"
+            />
+          </div>
+        </div>
+        <div class="flex justify-end gap-3 pt-4 border-t border-slate-100">
+          <button
+            (click)="fermerEdition()"
+            class="border border-slate-300 text-slate-700 hover:bg-slate-50 hover:text-slate-900 rounded-lg px-4 py-2 text-sm font-medium transition-colors cursor-pointer">
+            Annuler
+          </button>
+          <button
+            (click)="modifier()"
+            class="bg-[#00d023] hover:bg-[#00b81e] text-white rounded-lg px-4 py-2 text-sm font-medium transition-colors cursor-pointer">
+            Enregistrer
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+}

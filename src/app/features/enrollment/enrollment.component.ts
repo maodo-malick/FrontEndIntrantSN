@@ -19,7 +19,6 @@ export class EnrollmentComponent {
   erreur = signal<string | null>(null);
   enregistrementReussi = signal(false);
 
-
   enrollmentForm = this.fb.group({
     nom: ['', Validators.required],
     prenom: ['', Validators.required],
@@ -49,10 +48,9 @@ export class EnrollmentComponent {
       commune: valeurs.commune,
       surfaceExploite: valeurs.surfaceExploite,
       culturePrincipale: valeurs.culturePrincipale,
-
     };
 
-    this.http.post('http://localhost:8080/api/agriculteurs', payload).subscribe({
+    this.http.post('https://intrantsn-backend.onrender.com/api/agriculteurs', payload).subscribe({
       next: () => {
         this.router.navigate(['/agriculteurs'], {
           state: { message: 'Agriculteur enrôlé avec succès.' },
@@ -72,5 +70,29 @@ export class EnrollmentComponent {
   onAnnuler(): void {
     this.enrollmentForm.reset();
     this.router.navigate(['/agriculteurs']);
+  }
+  // État d'ouverture du menu déroulant
+  isCultureDropdownOpen = false;
+
+  // Liste des options de culture
+  cultures = [
+    { value: 'Arachide', label: 'Arachide' },
+    { value: 'Mil', label: 'Mil' },
+    { value: 'Riz', label: 'Riz' },
+    { value: 'Maïs', label: 'Maïs' },
+    { value: 'Sorgho', label: 'Sorgho' },
+  ];
+
+  // Sélectionner une option
+  selectCulture(value: string) {
+    this.enrollmentForm.get('culturePrincipale')?.setValue(value);
+    this.enrollmentForm.get('culturePrincipale')?.markAsTouched();
+    this.isCultureDropdownOpen = false;
+  }
+
+  // Récupérer l'élément sélectionné
+  getSelectedCulture() {
+    const val = this.enrollmentForm.get('culturePrincipale')?.value;
+    return this.cultures.find((c) => c.value === val);
   }
 }

@@ -1,0 +1,235 @@
+<!-- transfert-initier.component.html -->
+<div class="space-y-6">
+  <h1 class="text-2xl font-bold text-slate-900">Initier un Transfert de Stock</h1>
+
+  @if (erreur()) {
+    <div class="flex items-center gap-2.5 text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg px-3.5 py-2.5">
+      <svg class="w-4 h-4 shrink-0 text-red-600" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="12" y1="8" x2="12" y2="12"/>
+        <line x1="12" y1="16" x2="12.01" y2="16"/>
+      </svg>
+      <span>{{ erreur() }}</span>
+    </div>
+  }
+
+  <!-- Hangars critiques -->
+  <div>
+    <h3 class="flex items-center gap-2 text-sm font-semibold text-amber-700 mb-3">
+      <!-- Icône Avertissement SVG -->
+      <svg class="w-4 h-4 text-amber-600 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+        <line x1="12" y1="9" x2="12" y2="13"/>
+        <line x1="12" y1="17" x2="12.01" y2="17"/>
+      </svg>
+      <span>Hangars critiques (destinations probables)</span>
+    </h3>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      @for (h of hangarsCritiques(); track h.id) {
+        <button
+          (click)="selectionner(h)"
+          class="text-left bg-white border rounded-2xl p-4 hover:shadow-lg transition-all cursor-pointer"
+          [class.border-[#00d023]]="hangarSelectionne()?.id === h.id"
+          [class.ring-2]="hangarSelectionne()?.id === h.id"
+          [class.ring-[#00d023]/20]="hangarSelectionne()?.id === h.id"
+          [class.border-slate-200]="hangarSelectionne()?.id !== h.id"
+          >
+        <div class="flex justify-between items-start mb-1">
+          <div class="flex items-center gap-1.5 overflow-hidden">
+            <!-- Icône Hangar / Entrepôt -->
+            <svg class="w-4 h-4 text-slate-400 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 21h18"/>
+              <path d="M5 21V7l7-4 7 4v14"/>
+              <path d="M9 18h6"/>
+              <path d="M9 14h6"/>
+            </svg>
+            <h4 class="font-bold text-slate-900 truncate">{{ h.nomHangar }}</h4>
+          </div>
+          <span class="text-xs font-bold text-amber-600 shrink-0 ml-2">{{ pourcentage(h) }}%</span>
+        </div>
+
+        <p class="flex items-center gap-1 text-xs text-slate-500 mb-3">
+          <!-- Icône Localisation -->
+          <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
+            <circle cx="12" cy="10" r="3"/>
+          </svg>
+          <span class="truncate">{{ h.commune }}</span>
+        </p>
+
+        <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+          <div class="h-full bg-amber-500 rounded-full transition-all" [style.width.%]="pourcentage(h)"></div>
+        </div>
+        </button>
+      } @empty {
+        <div class="col-span-full flex items-center gap-2 p-4 bg-slate-50 border border-slate-200 rounded-xl text-slate-400 text-sm">
+          <svg class="w-4 h-4 text-slate-400 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="m15 9-6 6"/>
+            <path d="m9 9 6 6"/>
+          </svg>
+          <span>Aucun hangar critique.</span>
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- Hangars sains -->
+  <div>
+    <h3 class="flex items-center gap-2 text-sm font-semibold text-emerald-700 mb-3">
+      <!-- Icône Succès / Validation SVG -->
+      <svg class="w-4 h-4 text-emerald-600 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/>
+        <path d="m9 12 2 2 4-4"/>
+      </svg>
+      <span>Hangars en bonne condition (sources probables)</span>
+    </h3>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      @for (h of hangarsSains(); track h.id) {
+        <button
+          (click)="selectionner(h)"
+          class="text-left bg-white border rounded-2xl p-4 hover:shadow-lg transition-all cursor-pointer"
+          [class.border-[#00d023]]="hangarSelectionne()?.id === h.id"
+          [class.ring-2]="hangarSelectionne()?.id === h.id"
+          [class.ring-[#00d023]/20]="hangarSelectionne()?.id === h.id"
+          [class.border-slate-200]="hangarSelectionne()?.id !== h.id"
+          >
+            <div class="flex justify-between items-start mb-1">
+              <div class="flex items-center gap-1.5 overflow-hidden">
+                <!-- Icône Hangar / Entrepôt -->
+                <svg class="w-4 h-4 text-slate-400 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 21h18"/>
+                  <path d="M5 21V7l7-4 7 4v14"/>
+                  <path d="M9 18h6"/>
+                  <path d="M9 14h6"/>
+                </svg>
+                <h4 class="font-bold text-slate-900 truncate">{{ h.nomHangar }}</h4>
+              </div>
+          <span class="text-xs font-bold text-emerald-600 shrink-0 ml-2">{{ pourcentage(h) }}%</span>
+        </div>
+
+          <p class="flex items-center gap-1 text-xs text-slate-500 mb-3">
+            <!-- Icône Localisation -->
+            <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
+              <circle cx="12" cy="10" r="3"/>
+            </svg>
+            <span class="truncate">{{ h.commune }}</span>
+          </p>
+
+          <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+            <div class="h-full bg-[#00d023] rounded-full transition-all" [style.width.%]="pourcentage(h)"></div>
+          </div>
+        </button>
+      } @empty {
+        <div class="col-span-full flex items-center gap-2 p-4 bg-slate-50 border border-slate-200 rounded-xl text-slate-400 text-sm">
+          <svg class="w-4 h-4 text-slate-400 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="m15 9-6 6"/>
+            <path d="m9 9 6 6"/>
+          </svg>
+          <span>Aucun hangar sain.</span>
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- Détail hangar sélectionné -->
+  @if (hangarSelectionne(); as h) {
+    <div class="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm">
+      <div class="flex justify-between items-center mb-4">
+        <div>
+          <h3 class="font-bold text-slate-900 text-lg flex items-center gap-2">
+            <svg class="w-5 h-5 text-[#00d023]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 21h18"/>
+              <path d="M5 21V7l7-4 7 4v14"/>
+              <path d="M9 18h6"/>
+              <path d="M9 14h6"/>
+            </svg>
+            {{ h.nomHangar }}
+          </h3>
+          <p class="text-sm text-slate-500 mt-1 flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-slate-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
+              <circle cx="12" cy="10" r="3"/>
+            </svg>
+            {{ h.commune }} — <span class="font-medium text-slate-700">{{ h.quantiteStockee }} / {{ h.capaciteStockage }} T</span> ({{ pourcentage(h) }}%)
+          </p>
+        </div>
+        @if (!formulaireOuvert()) {
+          <button (click)="ouvrirFormulaire()" class="bg-[#00d023] hover:bg-[#00b01c] text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-md transition-colors cursor-pointer flex items-center gap-2">
+            <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14"/>
+              <path d="m12 5 7 7-7 7"/>
+            </svg>
+            Initier un transfert
+          </button>
+        }
+      </div>
+
+      @if (formulaireOuvert()) {
+        <div class="pt-5 mt-5 border-t border-slate-100">
+
+          <!-- Stepper -->
+          <div class="flex items-center gap-3 mb-6">
+            <div class="h-7 w-7 rounded-full flex items-center justify-center text-xs font-medium transition-colors" [class]="etape() >= 1 ? 'bg-[#00d023] text-white' : 'bg-slate-100 text-slate-400'">1</div>
+            <span class="text-sm transition-colors" [class]="etape() >= 1 ? 'text-slate-900 font-medium' : 'text-slate-400'">Détails</span>
+            <div class="flex-1 h-px bg-slate-200"></div>
+            <div class="h-7 w-7 rounded-full flex items-center justify-center text-xs font-medium transition-colors" [class]="etape() >= 2 ? 'bg-[#00d023] text-white' : 'bg-slate-100 text-slate-400'">2</div>
+            <span class="text-sm transition-colors" [class]="etape() >= 2 ? 'text-slate-900 font-medium' : 'text-slate-400'">Confirmation</span>
+          </div>
+
+          @if (etape() === 1) {
+            <label class="block text-sm font-medium text-slate-700 mb-1">Hangar destination</label>
+            <select [(ngModel)]="hangarDestinationId" class="w-full border border-slate-300 focus:ring-2 focus:ring-[#00d023] focus:border-transparent rounded-lg px-3 py-2 text-sm mb-4 outline-none transition">
+              <option [ngValue]="null">Sélectionner...</option>
+              @for (dest of hangars(); track dest.id) {
+                @if (dest.id !== h.id) {
+                  <option [ngValue]="dest.id">{{ dest.nomHangar }}</option>
+                }
+              }
+            </select>
+
+            <label class="block text-sm font-medium text-slate-700 mb-1">Type d'intrant</label>
+            <select [(ngModel)]="typeIntrantId" class="w-full border border-slate-300 focus:ring-2 focus:ring-[#00d023] focus:border-transparent rounded-lg px-3 py-2 text-sm mb-4 outline-none transition">
+              <option [ngValue]="null">Sélectionner...</option>
+              @for (t of typesIntrants(); track t.id) {
+                <option [ngValue]="t.id">{{ t.libelle }}</option>
+              }
+            </select>
+
+            <label class="block text-sm font-medium text-slate-700 mb-1">Quantité (Tonnes)</label>
+            <input [(ngModel)]="quantite" type="number" placeholder="Ex: 50" class="w-full border border-slate-300 focus:ring-2 focus:ring-[#00d023] focus:border-transparent rounded-lg px-3 py-2 text-sm mb-6 outline-none transition" />
+
+            <button (click)="etapeSuivante()" [disabled]="!hangarDestinationId || !typeIntrantId || !quantite" class="w-full bg-[#00d023] hover:bg-[#00b01c] disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-lg py-2.5 text-sm font-medium transition-colors cursor-pointer disabled:cursor-not-allowed">
+              Suivant
+            </button>
+          }
+
+          @if (etape() === 2) {
+            <div class="bg-slate-50 border border-slate-100 rounded-xl p-5 text-sm space-y-3 mb-6">
+              <div class="flex justify-between items-center"><span class="text-slate-500">Source</span><span class="font-medium text-slate-900">{{ h.nomHangar }}</span></div>
+              <div class="flex justify-between items-center"><span class="text-slate-500">Destination</span><span class="font-medium text-slate-900">{{ nomHangar(hangarDestinationId) }}</span></div>
+              <div class="flex justify-between items-center"><span class="text-slate-500">Type d'intrant</span><span class="font-medium text-slate-900">{{ libelleType(typeIntrantId) }}</span></div>
+              <div class="flex justify-between items-center pt-2 border-t border-slate-200"><span class="text-slate-500">Quantité à transférer</span><span class="font-bold text-[#00d023] text-base">{{ quantite }} Tonnes</span></div>
+            </div>
+
+            <div class="flex gap-3">
+              <button (click)="etapePrecedente()" class="flex-1 border border-slate-300 text-slate-700 hover:bg-slate-50 rounded-lg py-2.5 text-sm font-medium transition-colors cursor-pointer">
+                Retour
+              </button>
+              <button (click)="confirmer()" class="flex-1 bg-[#00d023] hover:bg-[#00b01c] text-white rounded-lg py-2.5 text-sm font-medium transition-colors shadow-sm cursor-pointer flex items-center justify-center gap-2">
+                <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20 6 9 17l-5-5"/>
+                </svg>
+                Confirmer le transfert
+              </button>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
+</div>

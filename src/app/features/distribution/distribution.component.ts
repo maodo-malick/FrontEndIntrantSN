@@ -65,7 +65,7 @@ export class DistributionComponent {
 
     this.http
       .get<Agriculteur>(
-        `http://localhost:8080/api/agriculteurs/recherche?numeroNational=${this.cniSaisi}`,
+        `https://intrantsn-backend.onrender.com/api/agriculteurs/recherche?numeroNational=${this.cniSaisi}`,
       )
       .subscribe({
         next: (agriculteur) => {
@@ -80,7 +80,7 @@ export class DistributionComponent {
 
   chargerQuotasActifs(agriculteurId: number): void {
     this.http
-      .get<QuotaActif[]>(`http://localhost:8080/api/quotas/agriculteur/${agriculteurId}`)
+      .get<QuotaActif[]>(`https://intrantsn-backend.onrender.com/api/quotas/agriculteur/${agriculteurId}`)
       .subscribe({
         next: (quotas) => this.quotasActifs.set(quotas),
         error: () => this.quotasActifs.set([]),
@@ -109,7 +109,7 @@ export class DistributionComponent {
     };
 
     this.http
-      .post('http://localhost:8080/api/distributions/initier', payload, { responseType: 'text' })
+      .post('https://intrantsn-backend.onrender.com/api/distributions/initier', payload, { responseType: 'text' })
       .subscribe({
         next: (reference) => {
           this.reference = reference;
@@ -133,7 +133,7 @@ export class DistributionComponent {
 
     this.http
       .post(
-        `http://localhost:8080/api/distributions/confirmer?reference=${this.reference}&code=${this.codeSaisi}`,
+        `https://intrantsn-backend.onrender.com/api/distributions/confirmer?reference=${this.reference}&code=${this.codeSaisi}`,
         {},
       )
       .subscribe({

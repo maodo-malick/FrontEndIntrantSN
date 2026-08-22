@@ -1,0 +1,134 @@
+<div class="space-y-6">
+  <!-- En-tête -->
+  <div class="flex justify-between items-center">
+    <div>
+      <h1 class="text-2xl font-bold text-slate-900">Campagnes Agricoles</h1>
+      <p class="text-xs text-slate-500 mt-0.5">Gérez les campagnes et la génération automatisée des quotas</p>
+    </div>
+    <button
+      (click)="ouvrirModal()"
+      class="inline-flex items-center gap-2 bg-[#00d023] hover:bg-emerald-600 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-sm transition-all cursor-pointer">
+      <i class="fa-solid fa-plus text-sm"></i>
+      Lancer une Campagne
+    </button>
+  </div>
+
+  <!-- Message d'erreur -->
+  @if (erreur()) {
+    <div class="flex items-center justify-between text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl px-4 py-3">
+      <div class="flex items-center gap-2">
+        <i class="fa-solid fa-circle-exclamation text-red-500"></i>
+        <span>{{ erreur() }}</span>
+      </div>
+      <button (click)="erreur.set(null)" class="text-red-400 hover:text-red-600 text-xs cursor-pointer">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+  }
+
+  <!-- Grille des Cartes -->
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+    @for (c of campagnes(); track c.id) {
+      <div class="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between relative group">
+        <div>
+          <!-- En-tête de Carte : Titre & Statut -->
+          <div class="flex justify-between items-start gap-2 mb-2">
+            <h3 class="font-bold text-slate-900 text-base leading-snug">{{ c.libelle }}</h3>
+            <span
+              [class]="c.statut === 'ACTIVE' ? 'bg-[#00d023]/10 text-[#00d023]' : 'bg-slate-100 text-slate-500'"
+               class="text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider mt-1">
+               {{ c.statut === 'ACTIVE' ? 'Active' : 'Clôturée' }}
+            </span>
+          </div>
+
+          <!-- Date de début -->
+          <p class="text-xs text-slate-500 flex items-center gap-1.5 mb-4">
+            <i class="fa-regular fa-calendar text-slate-400"></i>
+            Début : {{ c.dateDebut | date:'dd MMM yyyy' }}
+          </p>
+
+
+          @if (besoinsParCampagne()[c.id]; as besoins) {
+            <div class="border-t border-slate-100 pt-3 space-y-1.5">
+              <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Besoins générés</p>
+              @for (b of besoins; track b.typeIntrantId) {
+                <div class="flex justify-between items-center text-xs bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-100">
+                  <span class="text-slate-600 font-medium">{{ b.libelleTypeIntrant }}</span>
+                  <span class="font-bold text-slate-900 bg-white px-2 py-0.5 rounded border border-slate-200 shadow-2xs">{{ b.quantiteTotale }}</span>
+                </div>
+              }
+            </div>
+          }
+        </div>
+
+        <!-- Action de carte -->
+        <div class="mt-4 pt-3 border-t border-slate-100 flex justify-end">
+          <button
+            (click)="genererQuotas(c)"
+            class="inline-flex items-center gap-1.5 bg-[#00d023] hover:bg-emerald-600 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition-all cursor-pointer shadow-xs"
+          >
+            Générer les quotas
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+</div>
+
+<!-- Modal de création -->
+@if (modalOuvert()) {
+  <div class="fixed inset-0 bg-black/40 flex items-center justify-center z-50 backdrop-blur-sm" (click)="fermerModal()">
+    <div class="bg-white rounded-2xl w-96 overflow-hidden shadow-xl" (click)="$event.stopPropagation()">
+
+      <!-- En-tête du Modal -->
+      <div class="bg-[#00d023] px-6 py-4">
+        <h3 class="font-bold text-white text-base">Lancer une Campagne</h3>
+        <p class="text-emerald-50 text-xs mt-0.5">Génère automatiquement les quotas pour tous les agriculteurs éligibles.</p>
+      </div>
+
+      <!-- Corps du Modal -->
+      <div class="p-6">
+        <!-- Champ Libellé -->
+        <div class="mb-4">
+          <label for="campagne-libelle" class="block text-xs font-semibold text-slate-600 mb-1.5 uppercase tracking-wide">
+            Libellé de la campagne
+          </label>
+          <input
+            id="campagne-libelle"
+            [(ngModel)]="nouveau.libelle"
+            placeholder="Ex: Campagne 2026-2027"
+            class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm outline-none focus:border-[#00d023] focus:ring-1 focus:ring-[#00d023] transition-all"
+          />
+        </div>
+
+        <!-- Champ Date de début -->
+        <div class="mb-6">
+          <label for="campagne-date" class="block text-xs font-semibold text-slate-600 mb-1.5 uppercase tracking-wide">
+            Date de début
+          </label>
+          <input
+            id="campagne-date"
+            [(ngModel)]="nouveau.dateDebut"
+            type="date"
+            class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm outline-none focus:border-[#00d023] focus:ring-1 focus:ring-[#00d023] transition-all"
+          />
+        </div>
+
+        <!-- Boutons d'action -->
+        <div class="flex justify-end gap-3 pt-4 border-t border-slate-100">
+          <button
+            (click)="fermerModal()"
+            class="border border-slate-300 text-slate-700 hover:bg-slate-50 rounded-lg px-4 py-2 text-sm font-medium transition-colors cursor-pointer">
+            Annuler
+          </button>
+          <button
+            (click)="lancer()"
+            class="bg-[#00d023] hover:bg-emerald-600 text-white rounded-lg px-4 py-2 text-sm font-medium transition-colors cursor-pointer">
+            Lancer
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+}

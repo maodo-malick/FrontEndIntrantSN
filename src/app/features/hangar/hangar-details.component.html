@@ -1,0 +1,71 @@
+<div class="max-w-2xl space-y-6">
+  @if (erreur()) {
+    <div class="p-4 bg-rose-50 border border-rose-200 rounded-2xl text-rose-600 text-xs font-medium flex items-center gap-2">
+      <i class="fa-solid fa-circle-exclamation text-rose-500"></i>
+      <span>{{ erreur() }}</span>
+    </div>
+  }
+
+  @if (hangar(); as h) {
+    <div class="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm">
+      <h1 class="text-xl font-bold text-slate-900">{{ h.nomHangar }}</h1>
+      <p class="text-xs text-slate-500 mt-1">{{ h.commune }}, {{ h.region }}</p>
+    </div>
+
+    <div class="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm">
+      <h3 class="font-semibold text-slate-900 mb-4 text-sm">Gestionnaire</h3>
+      <div class="space-y-2 mb-4">
+        @for (g of gestionnaires(); track g.id) {
+          <button
+            (click)="gestionnaireSelectionne.set(g.id)"
+            class="w-full flex items-center gap-3 p-3 rounded-xl border text-left transition-all cursor-pointer"
+            [class.border-[#00d023]]="gestionnaireSelectionne() === g.id"
+            [class.bg-emerald-50]="gestionnaireSelectionne() === g.id"
+            [class.border-slate-200]="gestionnaireSelectionne() !== g.id"
+          >
+            <div class="w-8 h-8 rounded-full bg-slate-800 text-white text-xs font-bold flex items-center justify-center shrink-0">
+              {{ g.nom.charAt(0) }}
+            </div>
+            <span class="text-xs font-medium text-slate-900">{{ g.prenom }} {{ g.nom }}</span>
+          </button>
+        } @empty {
+          <p class="text-xs text-slate-400">Aucun gestionnaire disponible dans cette région.</p>
+        }
+      </div>
+      <button
+        (click)="assignerGestionnaire()"
+        [disabled]="!gestionnaireSelectionne()"
+        class="bg-[#00d023] hover:bg-emerald-600 disabled:opacity-40 text-white rounded-xl px-4 py-2.5 text-xs font-bold shadow-md shadow-emerald-200 transition-all cursor-pointer disabled:cursor-not-allowed">
+        Affecter
+      </button>
+    </div>
+
+    <div class="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm">
+      <h3 class="font-semibold text-slate-900 mb-4 text-sm">Distributeur</h3>
+      <div class="space-y-2 mb-4">
+        @for (d of distributeurs(); track d.id) {
+          <button
+            (click)="distributeurSelectionne.set(d.id)"
+            class="w-full flex items-center gap-3 p-3 rounded-xl border text-left transition-all cursor-pointer"
+            [class.border-[#00d023]]="distributeurSelectionne() === d.id"
+            [class.bg-emerald-50]="distributeurSelectionne() === d.id"
+            [class.border-slate-200]="distributeurSelectionne() !== d.id"
+          >
+            <div class="w-8 h-8 rounded-full bg-blue-100 text-blue-700 text-xs font-bold flex items-center justify-center shrink-0 border border-blue-200">
+              {{ d.nom.charAt(0) }}
+            </div>
+            <span class="text-xs font-medium text-slate-900">{{ d.prenom }} {{ d.nom }}</span>
+          </button>
+        } @empty {
+          <p class="text-xs text-slate-400">Aucun distributeur disponible dans cette région.</p>
+        }
+      </div>
+      <button
+        (click)="assignerDistributeur()"
+        [disabled]="!distributeurSelectionne()"
+        class="bg-[#00d023] hover:bg-emerald-600 disabled:opacity-40 text-white rounded-xl px-4 py-2.5 text-xs font-bold shadow-md shadow-emerald-200 transition-all cursor-pointer disabled:cursor-not-allowed">
+        Affecter
+      </button>
+    </div>
+  }
+</div>

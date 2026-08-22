@@ -4,63 +4,80 @@
   <aside class="w-64 bg-slate-900 flex flex-col">
     <div class="px-6 py-5 border-b border-slate-800">
       <h1 class="text-white font-bold text-lg">Intrant<span class="text-indigo-600">SN</span></h1>
-      <p class="text-slate-400 text-xs">Agriculture Management</p>
+      <p class="text-slate-400 text-xs">GESTIONNAIRE | DISTRIBUTEUR</p>
     </div>
 
     <nav class="flex-1 px-3 py-4 space-y-1">
 
       <a routerLink="/dashboard"
-      routerLinkActive="bg-indigo-600 text-white"
-      class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 text-sm"
+         routerLinkActive="bg-indigo-600 text-white"
+         class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 text-sm transition-colors"
       >
-      Dashboard
+        <i class="fa-solid fa-chart-pie w-5 text-center text-lg"></i>
+        Dashboard
       </a>
 
-     <a routerLink="/distributions"
-      routerLinkActive="bg-indigo-600 text-white"
-      class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 text-sm"
+      <a routerLink="/distributions"
+         routerLinkActive="bg-indigo-600 text-white"
+         class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 text-sm transition-colors"
       >
-      Distributions
+        <i class="fa-solid fa-dolly w-5 text-center text-lg"></i>
+        Distributions
       </a>
 
-     <a routerLink="/enrollment"
-      routerLinkActive="bg-indigo-600 text-white"
-      class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 text-sm"
+      <a routerLink="/enrollment"
+         routerLinkActive="bg-indigo-600 text-white"
+         class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 text-sm transition-colors"
       >
-      Enrollment
+        <i class="fa-solid fa-clipboard-user w-5 text-center text-lg"></i>
+        Enrollment
       </a>
 
       <a routerLink="/agriculteurs"
-      routerLinkActive="bg-indigo-600 text-white"
-      class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 text-sm"
+         routerLinkActive="bg-indigo-600 text-white"
+         class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 text-sm transition-colors"
       >
-      Agriculteurs
+        <i class="fa-solid fa-users w-5 text-center text-lg"></i>
+        Agriculteurs
       </a>
 
       @if (currentUser?.role === 'GESTIONNAIRE') {
-        <a routerLink="/stocks" routerLinkActive="bg-indigo-600 text-white" class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 text-sm">
+        <a routerLink="/stocks"
+           routerLinkActive="bg-indigo-600 text-white"
+           class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 text-sm transition-colors"
+        >
+          <i class="fa-solid fa-boxes-stacked w-5 text-center text-lg"></i>
           Stocks
         </a>
       }
     </nav>
+
+    <div class="p-3 m-3 bg-slate-800/60 border border-slate-700/60 rounded-2xl space-y-2 shrink-0 mt-auto backdrop-blur-sm">
+      <div class="flex items-center gap-3 p-1">
+        <!-- Avatar (Indigo) -->
+        <div class="h-9 w-9 rounded-xl bg-indigo-500/20 text-indigo-400 font-bold flex items-center justify-center shrink-0 text-sm border border-indigo-500/30">
+          {{ currentUser?.email?.charAt(0)?.toUpperCase() || 'U' }}
+        </div>
+
+        <!-- Informations (Indigo) -->
+        <div class="min-w-0 flex-1">
+          <p class="text-xs font-semibold text-slate-200 truncate">{{ currentUser?.email }}</p>
+          <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider text-indigo-400 bg-indigo-500/10 border border-indigo-500/20 px-1.5 py-0.5 rounded-md mt-0.5">
+            {{ currentUser?.role }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Bouton Déconnexion -->
+      <button (click)="logout()" class="w-full flex items-center justify-center gap-2 text-xs font-semibold text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 py-2 rounded-xl transition-all duration-200 cursor-pointer">
+        <i class="fa-solid fa-arrow-right-from-bracket text-sm"></i>
+        Déconnexion
+      </button>
+    </div>
   </aside>
 
   <!-- Contenu principal -->
-  <div class="flex-1 flex flex-col overflow-hidden">
-    <!-- Topbar -->
-    <header class="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-8">
-      <h2 class="font-semibold text-slate-900">IntrantSN</h2>
-      <div class="flex items-center gap-4">
-        <button (click)="logout()" class="text-sm text-slate-400 hover:text-red-600">Déconnexion</button>
-        <button class="text-slate-400 hover:text-slate-600">🔔</button>
-        <button class="text-slate-400 hover:text-slate-600">⚙️</button>
-        <div class="h-8 w-8 rounded-full bg-slate-300"></div>
-      </div>
-    </header>
-
-    <!-- Zone où s'affichent les pages -->
-    <main class="flex-1 p-8 overflow-y-auto">
-      <router-outlet></router-outlet>
-    </main>
-  </div>
+  <main class="flex-1 p-8 overflow-y-auto">
+    <router-outlet></router-outlet>
+  </main>
 </div>

@@ -54,7 +54,7 @@ export class AgriculteurListComponent implements OnInit {
   chargerPage(page: number): void {
     this.chargement.set(true);
     this.http
-      .get<PageResponse>(`http://localhost:8080/api/agriculteurs?page=${page}&size=10`)
+      .get<PageResponse>(`https://intrantsn-backend.onrender.com/api/agriculteurs?page=${page}&size=10`)
       .subscribe({
         next: (reponse) => {
           this.agriculteurs.set(reponse.content);

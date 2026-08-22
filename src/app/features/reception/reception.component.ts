@@ -23,7 +23,7 @@ export class ReceptionComponent {
   typesIntrants = signal<TypeIntrant[]>([]);
 
   ngOnInit(): void {
-    this.http.get<any>('http://localhost:8080/api/type-intrants').subscribe({
+    this.http.get<any>('https://intrantsn-backend.onrender.com/api/type-intrants').subscribe({
       next: (reponse) => {
         // On extrait directement le tableau 'content' renvoyé par Spring Boot
         const types = reponse.content ? reponse.content : [];
@@ -35,7 +35,7 @@ export class ReceptionComponent {
       },
     });
   }
-  // À ajouter dans votre classe ReceptionComponent :
+
   dropdownOuvert = signal<boolean>(false);
 
   toggleDropdown(): void {
@@ -52,15 +52,7 @@ export class ReceptionComponent {
   get intrantSelectionne(): TypeIntrant | undefined {
     return this.typesIntrants().find((t) => t.id === this.typeIntrantId);
   }
-  /*
-  ngOnInit(): void {
-    this.http.get<TypeIntrant[]>('http://localhost:8080/api/type-intrants').subscribe({
-      next: (types) => this.typesIntrants.set(types),
-      error: () => this.typesIntrants.set([]),
-    });
-  }
 
-   */
 
   enregistrer(): void {
     if (!this.typeIntrantId || !this.quantiteRecue) return;
@@ -71,7 +63,7 @@ export class ReceptionComponent {
       referenceLivraison: this.referenceLivraison,
     };
 
-    this.http.post('http://localhost:8080/api/receptions', payload).subscribe({
+    this.http.post('https://intrantsn-backend.onrender.com/api/receptions', payload).subscribe({
       next: () => {
         this.router.navigate(['/stocks'], {
           state: { message: 'Réception enregistrée avec succès.' },

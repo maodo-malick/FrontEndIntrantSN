@@ -4,8 +4,8 @@
   <div class="flex items-center justify-between gap-4">
     <button
       (click)="retour()"
-      class="inline-flex items-center gap-2 text-xs font-medium text-slate-600 hover:text-slate-900 bg-white border border-slate-200 px-3.5 py-2 rounded-lg transition shadow-sm">
-      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+      class="inline-flex items-center gap-2 text-xs font-medium text-slate-600 hover:text-slate-900 bg-white border border-slate-200 px-3.5 py-2 rounded-lg transition shadow-sm cursor-pointer">
+      <i class="fa-solid fa-arrow-left text-sm"></i>
       Retour
     </button>
 
@@ -14,20 +14,20 @@
         @if (!modeEdition()) {
           <button
             (click)="activerEdition()"
-            class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-semibold transition shadow-sm flex items-center gap-2">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+            class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-semibold transition shadow-sm flex items-center gap-2 cursor-pointer">
+            <i class="fa-solid fa-pen-to-square text-sm"></i>
             Modifier
           </button>
         } @else {
           <button
             (click)="annulerEdition()"
-            class="px-4 py-2 bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 rounded-lg text-xs font-medium transition">
+            class="px-4 py-2 bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 rounded-lg text-xs font-medium transition cursor-pointer">
             Annuler
           </button>
           <button
             (click)="enregistrer()"
-            class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold transition shadow-sm flex items-center gap-2">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+            class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold transition shadow-sm flex items-center gap-2 cursor-pointer">
+            <i class="fa-solid fa-check text-sm"></i>
             Enregistrer
           </button>
         }
@@ -38,7 +38,7 @@
   <!-- Message d'erreur -->
   @if (erreur()) {
     <div class="p-4 bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium rounded-xl flex items-center gap-2">
-      <svg class="w-4 h-4 text-rose-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      <i class="fa-solid fa-circle-exclamation text-rose-500 text-sm shrink-0"></i>
       <span>{{ erreur() }}</span>
     </div>
   }
@@ -46,7 +46,7 @@
   @if (agriculteur(); as a) {
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-      <!-- CARTE SOBRE EN FOND CLAIR (5 Colonnes) -->
+      <!-- CARTE AGRICULTEUR (5 Colonnes) -->
       <div class="lg:col-span-5 bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden p-6 flex flex-col justify-between space-y-6">
 
         <!-- En-tête Badge -->
@@ -63,7 +63,6 @@
         <!-- Corps : Info + QR Code -->
         <div class="flex items-center justify-between gap-4">
           <div class="space-y-3">
-            <!-- Initiales sobritetate -->
             <div class="w-14 h-14 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 font-bold text-lg flex items-center justify-center">
               {{ a.prenom.charAt(0) }}{{ a.nom.charAt(0) }}
             </div>
@@ -77,7 +76,7 @@
             </div>
           </div>
 
-          <!-- QR Code simple -->
+          <!-- QR Code -->
           <div class="flex flex-col items-center shrink-0 p-2 bg-slate-50 border border-slate-200 rounded-xl">
             @if (qrCodeUrl()) {
               <img [src]="qrCodeUrl()" alt="QR Code" class="w-20 h-20 object-contain" />
@@ -112,70 +111,56 @@
           </span>
         </div>
 
-        <!-- MODE CONSULTATION -->
+        <!-- MODE CONSULTATION : TABLEAU CENTRÉ ET ÉPURÉ -->
         @if (!modeEdition()) {
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="overflow-hidden border border-slate-200 rounded-xl">
+            <table class="w-full text-left border-collapse">
+              <tbody class="divide-y divide-slate-100 text-xs">
 
-            <div class="p-4 bg-slate-50/70 rounded-xl border border-slate-100 flex items-start gap-3">
-              <div class="p-2.5 bg-indigo-100/60 text-indigo-600 rounded-lg shrink-0">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-              </div>
-              <div>
-                <span class="text-xs font-medium text-slate-400 block mb-0.5">Région</span>
-                <p class="text-sm font-bold text-slate-900">{{ a.region }}</p>
-              </div>
-            </div>
+              <tr class="hover:bg-slate-50/60 transition-colors">
+                <td class="px-4 py-3 text-slate-500 font-medium flex items-center gap-2">
+                  <i class="fa-solid fa-location-dot w-4 text-indigo-500 text-center"></i> Région
+                </td>
+                <td class="px-4 py-3 font-bold text-slate-900 text-right">{{ a.region }}</td>
+              </tr>
 
-            <div class="p-4 bg-slate-50/70 rounded-xl border border-slate-100 flex items-start gap-3">
-              <div class="p-2.5 bg-indigo-100/60 text-indigo-600 rounded-lg shrink-0">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
-              </div>
-              <div>
-                <span class="text-xs font-medium text-slate-400 block mb-0.5">Département</span>
-                <p class="text-sm font-bold text-slate-900">{{ a.departement }}</p>
-              </div>
-            </div>
+              <tr class="hover:bg-slate-50/60 transition-colors">
+                <td class="px-4 py-3 text-slate-500 font-medium flex items-center gap-2">
+                  <i class="fa-solid fa-building w-4 text-indigo-500 text-center"></i> Département
+                </td>
+                <td class="px-4 py-3 font-bold text-slate-900 text-right">{{ a.departement }}</td>
+              </tr>
 
-            <div class="p-4 bg-slate-50/70 rounded-xl border border-slate-100 flex items-start gap-3">
-              <div class="p-2.5 bg-indigo-100/60 text-indigo-600 rounded-lg shrink-0">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-              </div>
-              <div>
-                <span class="text-xs font-medium text-slate-400 block mb-0.5">Commune</span>
-                <p class="text-sm font-bold text-slate-900">{{ a.commune }}</p>
-              </div>
-            </div>
+              <tr class="hover:bg-slate-50/60 transition-colors">
+                <td class="px-4 py-3 text-slate-500 font-medium flex items-center gap-2">
+                  <i class="fa-solid fa-map-pin w-4 text-indigo-500 text-center"></i> Commune
+                </td>
+                <td class="px-4 py-3 font-bold text-slate-900 text-right">{{ a.commune }}</td>
+              </tr>
 
-            <div class="p-4 bg-slate-50/70 rounded-xl border border-slate-100 flex items-start gap-3">
-              <div class="p-2.5 bg-indigo-100/60 text-indigo-600 rounded-lg shrink-0">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 012-2h2a2 2 0 012 2v1m-6 0h6"/></svg>
-              </div>
-              <div>
-                <span class="text-xs font-medium text-slate-400 block mb-0.5">Numéro National (NIN)</span>
-                <p class="text-sm font-bold text-slate-900 font-mono">*************</p>
-              </div>
-            </div>
+              <tr class="hover:bg-slate-50/60 transition-colors">
+                <td class="px-4 py-3 text-slate-500 font-medium flex items-center gap-2">
+                  <i class="fa-solid fa-id-card w-4 text-indigo-500 text-center"></i> Numéro National (NIN)
+                </td>
+                <td class="px-4 py-3 font-bold text-slate-900 text-right font-mono">*************</td>
+              </tr>
 
-            <div class="p-4 bg-slate-50/70 rounded-xl border border-slate-100 flex items-start gap-3">
-              <div class="p-2.5 bg-indigo-100/60 text-indigo-600 rounded-lg shrink-0">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 002 2h1.5a2.5 2.5 0 002.5-2.5V7a2 2 0 00-2-2h-2c-.5 0-1-.5-1-1V3.055"/></svg>
-              </div>
-              <div>
-                <span class="text-xs font-medium text-slate-400 block mb-0.5">Culture Principale</span>
-                <p class="text-sm font-bold text-slate-900">{{ a.culturePrincipale }}</p>
-              </div>
-            </div>
+              <tr class="hover:bg-slate-50/60 transition-colors">
+                <td class="px-4 py-3 text-slate-500 font-medium flex items-center gap-2">
+                  <i class="fa-solid fa-seedling w-4 text-indigo-500 text-center"></i> Culture Principale
+                </td>
+                <td class="px-4 py-3 font-bold text-slate-900 text-right">{{ a.culturePrincipale }}</td>
+              </tr>
 
-            <div class="p-4 bg-slate-50/70 rounded-xl border border-slate-100 flex items-start gap-3">
-              <div class="p-2.5 bg-indigo-100/60 text-indigo-600 rounded-lg shrink-0">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
-              </div>
-              <div>
-                <span class="text-xs font-medium text-slate-400 block mb-0.5">Surface Exploitée</span>
-                <p class="text-sm font-bold text-slate-900">{{ a.surfaceExploite }} Hectares</p>
-              </div>
-            </div>
+              <tr class="hover:bg-slate-50/60 transition-colors">
+                <td class="px-4 py-3 text-slate-500 font-medium flex items-center gap-2">
+                  <i class="fa-solid fa-chart-area w-4 text-indigo-500 text-center"></i> Surface Exploitée
+                </td>
+                <td class="px-4 py-3 font-bold text-slate-900 text-right">{{ a.surfaceExploite }} Hectares</td>
+              </tr>
 
+              </tbody>
+            </table>
           </div>
         }
 

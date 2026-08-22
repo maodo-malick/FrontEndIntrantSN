@@ -15,7 +15,10 @@
         <th class="text-left px-6 py-3 font-medium text-slate-500">Quantité</th>
         <th class="text-left px-6 py-3 font-medium text-slate-500">Statut</th>
         <th class="text-left px-6 py-3 font-medium text-slate-500">Date</th>
-        <th class="text-left px-6 py-3 font-medium text-slate-500">Action</th>
+        @if (!isDrdr()) {
+          <th class="text-left px-6 py-3 font-medium text-slate-500">Action</th>
+        }
+
       </tr>
       </thead>
       <tbody>
@@ -41,6 +44,7 @@
             </td>
             <td class="px-6 py-4 text-slate-500">{{ t.dateTransfert | date: 'dd MMM, HH:mm' }}</td>
             <td class="px-6 py-4">
+              @if (!isDrdr()){
               @if (t.statut === 'EN_ATTENTE') {
                 <div class="flex gap-2">
                   <button (click)="valider(t.id)" class="text-green-600 hover:underline text-xs font-medium">Valider</button>
@@ -48,6 +52,7 @@
                 </div>
               } @else if (t.statut === 'VALIDE') {
                 <button (click)="confirmer(t.id)" class="text-indigo-600 hover:underline text-xs font-medium">Confirmer réception</button>
+              }
               }
             </td>
           </tr>

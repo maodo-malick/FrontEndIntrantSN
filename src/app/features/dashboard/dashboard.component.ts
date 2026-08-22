@@ -35,7 +35,7 @@ export class DashboardComponent implements OnInit {
   erreur = signal<string | null>(null);
 
   ngOnInit(): void {
-    this.http.get<DashboardData>('http://localhost:8080/api/hangars/mon-hangar').subscribe({
+    this.http.get<DashboardData>('https://intrantsn-backend.onrender.com/api/hangars/mon-hangar').subscribe({
       next: (d) => this.data.set(d),
       error: () => this.erreur.set('Impossible de charger le dashboard.'),
     });

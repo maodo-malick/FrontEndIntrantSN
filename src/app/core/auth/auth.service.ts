@@ -7,6 +7,7 @@ export interface CurrentUser {
   id: number;
   email: string;
   role: 'ADMIN' | 'DRDR' | 'GESTIONNAIRE' | 'DISTRIBUTEUR';
+  region: string;
 }
 
 interface AuthResponse {
@@ -14,11 +15,12 @@ interface AuthResponse {
   id: number;
   email: string;
   role: CurrentUser['role'];
+  region: string;
 }
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  private apiUrl = 'http://localhost:8080/api/auth';
+  private apiUrl = 'https://intrantsn-backend.onrender.com/api/auth';
   private http = inject(HttpClient);
 
   private currentUserSubject = new BehaviorSubject<CurrentUser | null>(
@@ -34,6 +36,7 @@ export class AuthService {
           id: response.id,
           email: response.email,
           role: response.role,
+          region:response.region
         };
         localStorage.setItem('currentUser', JSON.stringify(user));
         this.currentUserSubject.next(user);

@@ -1,0 +1,123 @@
+<div class="max-w-4xl mx-auto space-y-6">
+
+  <!-- En-tête -->
+  <div class="flex items-center justify-between">
+    <div>
+      <div class="flex items-center gap-3 mb-1">
+        <button (click)="annuler()" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-xl hover:bg-slate-100 transition-colors cursor-pointer">
+          <i class="fa-solid fa-arrow-left text-sm"></i>
+        </button>
+        <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Nouveau Hangar</h1>
+      </div>
+      <p class="text-sm text-slate-500 ml-9">Le code du hangar sera généré automatiquement par le système.</p>
+    </div>
+  </div>
+
+  <!-- Formulaire -->
+  <div class="bg-white border border-slate-200/80 rounded-2xl shadow-sm overflow-hidden">
+    <div class="p-6 md:p-8">
+      <form [formGroup]="hangarForm" (ngSubmit)="onSubmit()" class="space-y-6">
+
+        <!-- Section 1 : Informations générales -->
+        <div>
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-4 pb-2 border-b border-slate-100">Informations Générales</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+            <!-- Nom du hangar -->
+            <div class="space-y-1.5">
+              <label class="block text-xs font-semibold text-slate-700">Nom du Hangar <span class="text-rose-500">*</span></label>
+              <input type="text" formControlName="nomHangar" placeholder="Ex: Dépôt Central de Dakar"
+                     class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200/80 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none transition-all"
+                     [ngClass]="{'border-rose-300 focus:border-rose-500': hangarForm.get('nomHangar')?.invalid && hangarForm.get('nomHangar')?.touched}"
+              />
+            </div>
+
+            <!-- Capacité -->
+            <div class="space-y-1.5">
+              <label class="block text-xs font-semibold text-slate-700">Capacité (Tonnes) <span class="text-rose-500">*</span></label>
+              <input type="number" formControlName="capaciteStockage" placeholder="Ex: 500"
+                     class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200/80 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none transition-all"
+                     [ngClass]="{'border-rose-300 focus:border-rose-500': hangarForm.get('capaciteStockage')?.invalid && hangarForm.get('capaciteStockage')?.touched}"
+              />
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Section 2 : Localisation -->
+        <div class="pt-2">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-4 pb-2 border-b border-slate-100">Localisation</h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+
+            <!-- Région -->
+            <div class="space-y-1.5">
+              <label class="block text-xs font-semibold text-slate-700">Région <span class="text-rose-500">*</span></label>
+              <select formControlName="region" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200/80 rounded-xl text-xs text-slate-600 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none transition-all cursor-pointer">
+                <option value="">Sélectionnez une région</option>
+                <option value="Dakar">Dakar</option>
+                <option value="Diourbel">Diourbel</option>
+                <option value="Fatick">Fatick</option>
+                <option value="Kaffrine">Kaffrine</option>
+                <option value="Kaolack">Kaolack</option>
+                <option value="Kédougou">Kédougou</option>
+                <option value="Kolda">Kolda</option>
+                <option value="Louga">Louga</option>
+                <option value="Matam">Matam</option>
+                <option value="Saint-Louis">Saint-Louis</option>
+                <option value="Sédhiou">Sédhiou</option>
+                <option value="Tambacounda">Tambacounda</option>
+                <option value="Thiès">Thiès</option>
+                <option value="Ziguinchor">Ziguinchor</option>
+              </select>
+            </div>
+
+            <!-- Département -->
+            <div class="space-y-1.5">
+              <label class="block text-xs font-semibold text-slate-700">Département <span class="text-rose-500">*</span></label>
+              <input type="text" formControlName="departement" placeholder="Ex: Rufisque"
+                     class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200/80 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none transition-all"
+              />
+            </div>
+
+            <!-- Commune -->
+            <div class="space-y-1.5">
+              <label class="block text-xs font-semibold text-slate-700">Commune <span class="text-rose-500">*</span></label>
+              <input type="text" formControlName="commune" placeholder="Ex: Diamniadio"
+                     class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200/80 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none transition-all"
+              />
+            </div>
+
+            <!-- Adresse -->
+            <div class="space-y-1.5 md:col-span-3">
+              <label class="block text-xs font-semibold text-slate-700">Adresse détaillée <span class="text-rose-500">*</span></label>
+              <textarea formControlName="adresse" rows="3" placeholder="Ex: Route Nationale 1, en face de la gendarmerie..."
+                        class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200/80 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none transition-all resize-none"></textarea>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Boutons -->
+        <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
+          <button type="button" (click)="annuler()" class="px-6 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer">
+            Annuler
+          </button>
+
+          <button type="submit" [disabled]="hangarForm.invalid || isSubmitting"
+                  class="px-8 py-2.5 rounded-xl text-xs font-bold text-white transition-all shadow-md flex items-center gap-2 cursor-pointer"
+                  [ngClass]="(hangarForm.invalid || isSubmitting) ? 'bg-emerald-300 cursor-not-allowed shadow-none' : 'bg-[#00d023] hover:bg-emerald-600 shadow-emerald-200 hover:shadow-lg'">
+
+            @if (isSubmitting) {
+              <i class="fa-solid fa-spinner animate-spin text-sm"></i>
+              <span>Enregistrement...</span>
+            } @else {
+              <i class="fa-solid fa-check text-sm"></i>
+              <span>Créer le hangar</span>
+            }
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+</div>
