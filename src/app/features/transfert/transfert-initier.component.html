@@ -1,14 +1,19 @@
 <!-- transfert-initier.component.html -->
 <div class="space-y-6">
-  <h1 class="text-2xl font-bold text-slate-900">Initier un Transfert de Stock</h1>
+
+  <!-- En-tête avec le titre et le bouton vers la liste -->
+  <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+    <h1 class="text-2xl font-bold text-slate-900">Initier un Transfert de Stock</h1>
+
+    <a routerLink="/admin/transferts" class="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 transition-colors shadow-sm cursor-pointer">
+      <i class="fa-solid fa-list w-4 h-4 text-center"></i>
+      Consulter la liste
+    </a>
+  </div>
 
   @if (erreur()) {
     <div class="flex items-center gap-2.5 text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg px-3.5 py-2.5">
-      <svg class="w-4 h-4 shrink-0 text-red-600" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="10"/>
-        <line x1="12" y1="8" x2="12" y2="12"/>
-        <line x1="12" y1="16" x2="12.01" y2="16"/>
-      </svg>
+      <i class="fa-solid fa-circle-exclamation w-4 h-4 shrink-0 text-red-600 text-center"></i>
       <span>{{ erreur() }}</span>
     </div>
   }
@@ -16,45 +21,31 @@
   <!-- Hangars critiques -->
   <div>
     <h3 class="flex items-center gap-2 text-sm font-semibold text-amber-700 mb-3">
-      <!-- Icône Avertissement SVG -->
-      <svg class="w-4 h-4 text-amber-600 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
-        <line x1="12" y1="9" x2="12" y2="13"/>
-        <line x1="12" y1="17" x2="12.01" y2="17"/>
-      </svg>
+      <i class="fa-solid fa-triangle-exclamation w-4 h-4 text-amber-600 shrink-0 text-center"></i>
       <span>Hangars critiques (destinations probables)</span>
     </h3>
 
     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
       @for (h of hangarsCritiques(); track h.id) {
         <button
+          type="button"
           (click)="selectionner(h)"
-          class="text-left bg-white border rounded-2xl p-4 hover:shadow-lg transition-all cursor-pointer"
+          class="block w-full text-left bg-white border rounded-2xl p-4 hover:shadow-lg transition-all cursor-pointer outline-none"
           [class.border-[#00d023]]="hangarSelectionne()?.id === h.id"
           [class.ring-2]="hangarSelectionne()?.id === h.id"
           [class.ring-[#00d023]/20]="hangarSelectionne()?.id === h.id"
-          [class.border-slate-200]="hangarSelectionne()?.id !== h.id"
-          >
+          [class.border-slate-200]="hangarSelectionne()?.id !== h.id">
+
         <div class="flex justify-between items-start mb-1">
           <div class="flex items-center gap-1.5 overflow-hidden">
-            <!-- Icône Hangar / Entrepôt -->
-            <svg class="w-4 h-4 text-slate-400 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M3 21h18"/>
-              <path d="M5 21V7l7-4 7 4v14"/>
-              <path d="M9 18h6"/>
-              <path d="M9 14h6"/>
-            </svg>
+            <i class="fa-solid fa-warehouse w-4 h-4 text-slate-400 shrink-0 text-center"></i>
             <h4 class="font-bold text-slate-900 truncate">{{ h.nomHangar }}</h4>
           </div>
           <span class="text-xs font-bold text-amber-600 shrink-0 ml-2">{{ pourcentage(h) }}%</span>
         </div>
 
         <p class="flex items-center gap-1 text-xs text-slate-500 mb-3">
-          <!-- Icône Localisation -->
-          <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
-            <circle cx="12" cy="10" r="3"/>
-          </svg>
+          <i class="fa-solid fa-location-dot w-3.5 h-3.5 text-slate-400 shrink-0 text-center"></i>
           <span class="truncate">{{ h.commune }}</span>
         </p>
 
@@ -64,11 +55,7 @@
         </button>
       } @empty {
         <div class="col-span-full flex items-center gap-2 p-4 bg-slate-50 border border-slate-200 rounded-xl text-slate-400 text-sm">
-          <svg class="w-4 h-4 text-slate-400 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="10"/>
-            <path d="m15 9-6 6"/>
-            <path d="m9 9 6 6"/>
-          </svg>
+          <i class="fa-solid fa-circle-info w-4 h-4 text-slate-400 shrink-0 text-center"></i>
           <span>Aucun hangar critique.</span>
         </div>
       }
@@ -78,58 +65,41 @@
   <!-- Hangars sains -->
   <div>
     <h3 class="flex items-center gap-2 text-sm font-semibold text-emerald-700 mb-3">
-      <!-- Icône Succès / Validation SVG -->
-      <svg class="w-4 h-4 text-emerald-600 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/>
-        <path d="m9 12 2 2 4-4"/>
-      </svg>
+      <i class="fa-solid fa-circle-check w-4 h-4 text-emerald-600 shrink-0 text-center"></i>
       <span>Hangars en bonne condition (sources probables)</span>
     </h3>
 
     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
       @for (h of hangarsSains(); track h.id) {
         <button
+          type="button"
           (click)="selectionner(h)"
-          class="text-left bg-white border rounded-2xl p-4 hover:shadow-lg transition-all cursor-pointer"
+          class="block w-full text-left bg-white border rounded-2xl p-4 hover:shadow-lg transition-all cursor-pointer outline-none"
           [class.border-[#00d023]]="hangarSelectionne()?.id === h.id"
           [class.ring-2]="hangarSelectionne()?.id === h.id"
           [class.ring-[#00d023]/20]="hangarSelectionne()?.id === h.id"
-          [class.border-slate-200]="hangarSelectionne()?.id !== h.id"
-          >
-            <div class="flex justify-between items-start mb-1">
-              <div class="flex items-center gap-1.5 overflow-hidden">
-                <!-- Icône Hangar / Entrepôt -->
-                <svg class="w-4 h-4 text-slate-400 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M3 21h18"/>
-                  <path d="M5 21V7l7-4 7 4v14"/>
-                  <path d="M9 18h6"/>
-                  <path d="M9 14h6"/>
-                </svg>
-                <h4 class="font-bold text-slate-900 truncate">{{ h.nomHangar }}</h4>
-              </div>
+          [class.border-slate-200]="hangarSelectionne()?.id !== h.id">
+
+        <div class="flex justify-between items-start mb-1">
+          <div class="flex items-center gap-1.5 overflow-hidden">
+            <i class="fa-solid fa-warehouse w-4 h-4 text-slate-400 shrink-0 text-center"></i>
+            <h4 class="font-bold text-slate-900 truncate">{{ h.nomHangar }}</h4>
+          </div>
           <span class="text-xs font-bold text-emerald-600 shrink-0 ml-2">{{ pourcentage(h) }}%</span>
         </div>
 
-          <p class="flex items-center gap-1 text-xs text-slate-500 mb-3">
-            <!-- Icône Localisation -->
-            <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
-              <circle cx="12" cy="10" r="3"/>
-            </svg>
-            <span class="truncate">{{ h.commune }}</span>
-          </p>
+        <p class="flex items-center gap-1 text-xs text-slate-500 mb-3">
+          <i class="fa-solid fa-location-dot w-3.5 h-3.5 text-slate-400 shrink-0 text-center"></i>
+          <span class="truncate">{{ h.commune }}</span>
+        </p>
 
-          <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
-            <div class="h-full bg-[#00d023] rounded-full transition-all" [style.width.%]="pourcentage(h)"></div>
-          </div>
+        <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+          <div class="h-full bg-[#00d023] rounded-full transition-all" [style.width.%]="pourcentage(h)"></div>
+        </div>
         </button>
       } @empty {
         <div class="col-span-full flex items-center gap-2 p-4 bg-slate-50 border border-slate-200 rounded-xl text-slate-400 text-sm">
-          <svg class="w-4 h-4 text-slate-400 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="10"/>
-            <path d="m15 9-6 6"/>
-            <path d="m9 9 6 6"/>
-          </svg>
+          <i class="fa-solid fa-circle-info w-4 h-4 text-slate-400 shrink-0 text-center"></i>
           <span>Aucun hangar sain.</span>
         </div>
       }
@@ -142,28 +112,20 @@
       <div class="flex justify-between items-center mb-4">
         <div>
           <h3 class="font-bold text-slate-900 text-lg flex items-center gap-2">
-            <svg class="w-5 h-5 text-[#00d023]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M3 21h18"/>
-              <path d="M5 21V7l7-4 7 4v14"/>
-              <path d="M9 18h6"/>
-              <path d="M9 14h6"/>
-            </svg>
+            <i class="fa-solid fa-warehouse w-5 h-5 text-[#00d023] text-center"></i>
             {{ h.nomHangar }}
           </h3>
           <p class="text-sm text-slate-500 mt-1 flex items-center gap-1.5">
-            <svg class="w-4 h-4 text-slate-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
-              <circle cx="12" cy="10" r="3"/>
-            </svg>
+            <i class="fa-solid fa-location-dot w-4 h-4 text-slate-400 text-center"></i>
             {{ h.commune }} — <span class="font-medium text-slate-700">{{ h.quantiteStockee }} / {{ h.capaciteStockage }} T</span> ({{ pourcentage(h) }}%)
           </p>
         </div>
         @if (!formulaireOuvert()) {
-          <button (click)="ouvrirFormulaire()" class="bg-[#00d023] hover:bg-[#00b01c] text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-md transition-colors cursor-pointer flex items-center gap-2">
-            <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M5 12h14"/>
-              <path d="m12 5 7 7-7 7"/>
-            </svg>
+          <button
+            type="button"
+            (click)="ouvrirFormulaire()"
+            class="bg-[#00d023] hover:bg-[#00b01c] text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-md transition-colors cursor-pointer flex items-center gap-2">
+            <i class="fa-solid fa-arrow-right w-4 h-4 text-center"></i>
             Initier un transfert
           </button>
         }
@@ -203,7 +165,11 @@
             <label class="block text-sm font-medium text-slate-700 mb-1">Quantité (Tonnes)</label>
             <input [(ngModel)]="quantite" type="number" placeholder="Ex: 50" class="w-full border border-slate-300 focus:ring-2 focus:ring-[#00d023] focus:border-transparent rounded-lg px-3 py-2 text-sm mb-6 outline-none transition" />
 
-            <button (click)="etapeSuivante()" [disabled]="!hangarDestinationId || !typeIntrantId || !quantite" class="w-full bg-[#00d023] hover:bg-[#00b01c] disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-lg py-2.5 text-sm font-medium transition-colors cursor-pointer disabled:cursor-not-allowed">
+            <button
+              type="button"
+              (click)="etapeSuivante()"
+              [disabled]="!hangarDestinationId || !typeIntrantId || !quantite"
+              class="w-full bg-[#00d023] hover:bg-[#00b01c] disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-lg py-2.5 text-sm font-medium transition-colors cursor-pointer disabled:cursor-not-allowed">
               Suivant
             </button>
           }
@@ -217,13 +183,17 @@
             </div>
 
             <div class="flex gap-3">
-              <button (click)="etapePrecedente()" class="flex-1 border border-slate-300 text-slate-700 hover:bg-slate-50 rounded-lg py-2.5 text-sm font-medium transition-colors cursor-pointer">
+              <button
+                type="button"
+                (click)="etapePrecedente()"
+                class="flex-1 border border-slate-300 text-slate-700 hover:bg-slate-50 rounded-lg py-2.5 text-sm font-medium transition-colors cursor-pointer">
                 Retour
               </button>
-              <button (click)="confirmer()" class="flex-1 bg-[#00d023] hover:bg-[#00b01c] text-white rounded-lg py-2.5 text-sm font-medium transition-colors shadow-sm cursor-pointer flex items-center justify-center gap-2">
-                <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M20 6 9 17l-5-5"/>
-                </svg>
+              <button
+                type="button"
+                (click)="confirmer()"
+                class="flex-1 bg-[#00d023] hover:bg-[#00b01c] text-white rounded-lg py-2.5 text-sm font-medium transition-colors shadow-sm cursor-pointer flex items-center justify-center gap-2">
+                <i class="fa-solid fa-check w-4 h-4 text-center"></i>
                 Confirmer le transfert
               </button>
             </div>
