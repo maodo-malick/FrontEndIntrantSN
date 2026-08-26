@@ -79,11 +79,12 @@ export class BaremesComponent implements OnInit {
   creer(): void {
     const payload = {
       culturePrincipale: this.nouveau.culturePrincipale,
-      typeIntrant: { id: this.nouveau.typeIntrantId },
-      campagne: { id: this.nouveau.campagneId },
+      typeIntrantId: this.nouveau.typeIntrantId,
+      campagneId: this.nouveau.campagneId,
       quantiteParHectare: this.nouveau.quantiteParHectare,
       prixUnitaire: this.nouveau.prixUnitaire,
     };
+
 
     this.http.post('https://intrantsn-backend.onrender.com/api/baremes', payload).subscribe({
       next: () => {
@@ -119,6 +120,7 @@ export class BaremesComponent implements OnInit {
       culturePrincipale: this.enEdition.culturePrincipale,
       quantiteParHectare: this.enEdition.quantiteParHectare,
       prixUnitaire: this.enEdition.prixUnitaire,
+
     };
     this.http.put(`https://intrantsn-backend.onrender.com/api/baremes/${this.enEdition.id}`, payload).subscribe({
       next: () => {
