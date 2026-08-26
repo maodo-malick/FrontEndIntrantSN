@@ -26,8 +26,7 @@ export class HangarDetailComponent implements OnInit {
   hangar = signal<any>(null);
   gestionnaires = signal<Utilisateur[]>([]);
   distributeurs = signal<Utilisateur[]>([]);
-  gestionnaireId: number | null = null;
-  distributeurId: number | null = null;
+  succes = signal<string | null>(null);
   erreur = signal<string | null>(null);
   distributeurSelectionne = signal<number | null>(null);
   gestionnaireSelectionne = signal<number | null>(null);
@@ -51,26 +50,44 @@ export class HangarDetailComponent implements OnInit {
 
   assignerGestionnaire(): void {
     const id = this.hangar()?.id;
-    if (!id || !this.gestionnaireId) return;
+    const gestId = this.gestionnaireSelectionne();
+
+    if (!id || !gestId) return;
 
     this.http
-      .put(`https://intrantsn-backend.onrender.com/api/hangars/${id}/gestionnaire/${this.gestionnaireId}`, {})
+      .put(`https://intrantsn-backend.onrender.com/api/hangars/${id}/gestionnaire/${gestId}`, {})
       .subscribe({
-        next: () => this.charger(id.toString()),
+        next: () => {
+          this.charger(id.toString());
+          this.afficherSucces('Gestionnaire affecté avec succès !'); // ✅ Ajouté ici !
+        },
         error: (err) => this.erreur.set(err.error?.message ?? 'Erreur.'),
       });
   }
 
   assignerDistributeur(): void {
     const id = this.hangar()?.id;
-    if (!id || !this.distributeurId) return;
+    const distId = this.distributeurSelectionne();
+
+    if (!id || !distId) return;
 
     this.http
-      .put(`https://intrantsn-backend.onrender.com/api/hangars/${id}/distributeur/${this.distributeurId}`, {})
+      .put(`https://intrantsn-backend.onrender.com/api/hangars/${id}/distributeur/${distId}`, {})
       .subscribe({
-        next: () => this.charger(id.toString()),
+        next: () => {
+          this.charger(id.toString());
+          this.afficherSucces('Distributeur affecté avec succès !'); // ✅ Ajouté ici !
+        },
         error: (err) => this.erreur.set(err.error?.message ?? 'Erreur.'),
       });
+  }
+
+  afficherSucces(message: string) {
+    this.succes.set(message);
+    this.erreur.set(null);
+    setTimeout(() => {
+      this.succes.set(null);
+    }, 3000);
   }
   chargerCandidats(region: string): void {
     this.http

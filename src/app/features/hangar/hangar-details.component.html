@@ -6,6 +6,13 @@
     </div>
   }
 
+  @if (succes()) {
+    <div class="fixed bottom-6 right-6 bg-emerald-50 border border-emerald-200 text-emerald-700 px-5 py-3 rounded-2xl shadow-xl flex items-center gap-3 z-50 animate-bounce">
+      <i class="fa-solid fa-circle-check text-[#00d023] text-lg"></i>
+      <span class="text-sm font-semibold">{{ succes() }}</span>
+    </div>
+  }
+
   @if (hangar(); as h) {
     <div class="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm">
       <h1 class="text-xl font-bold text-slate-900">{{ h.nomHangar }}</h1>
